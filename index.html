@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FP los que pueden pueden 2026 · Verificación</title>
+<style>
+  :root{
+    --papel:#FFFFFF;
+    --grilla:#E3E6EA;
+    --header:#F5F6F8;
+    --tinta:#181B1F;
+    --tinta-2:#697280;
+    --ok:#0B6E3F;
+    --falta:#A4321F;
+    --foco:#1F5FBF;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--papel);
+    color:var(--tinta);
+    font-family:var(--sans);
+    padding:32px 20px 64px;
+    line-height:1.45;
+  }
+  .hoja{max-width:640px;margin:0 auto}
+
+  header{border-bottom:2px solid var(--tinta);padding-bottom:14px}
+  h1{font-size:15px;font-weight:600;letter-spacing:-0.01em}
+  .meta{
+    font-family:var(--mono);font-size:11px;color:var(--tinta-2);
+    margin-top:5px;text-transform:uppercase;letter-spacing:.06em;
+  }
+
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{
+    background:var(--header);
+    font-family:var(--mono);font-size:10px;font-weight:500;
+    text-transform:uppercase;letter-spacing:.08em;color:var(--tinta-2);
+    text-align:left;padding:7px 10px;
+    border-bottom:1px solid var(--grilla);
+  }
+  th:last-child{text-align:right}
+  td{padding:9px 10px;border-bottom:1px solid var(--grilla);vertical-align:top}
+  td:first-child{width:26px;font-family:var(--mono);font-size:11px;color:var(--tinta-2)}
+  td:last-child{
+    text-align:right;font-family:var(--mono);font-size:12px;
+    white-space:nowrap;color:var(--tinta-2);
+  }
+  tr[data-estado="ok"] td:last-child{color:var(--ok)}
+  tr[data-estado="falta"] td:last-child{color:var(--falta)}
+  .detalle{
+    display:block;font-size:11px;color:var(--tinta-2);
+    margin-top:2px;word-break:break-all;
+  }
+
+  .acciones{margin-top:20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  button{
+    font-family:var(--sans);font-size:13px;
+    background:var(--tinta);color:var(--papel);
+    border:0;border-radius:4px;padding:9px 16px;cursor:pointer;
+  }
+  button:hover{background:#33393F}
+  button:focus-visible{outline:2px solid var(--foco);outline-offset:2px}
+  button[disabled]{opacity:.5;cursor:default}
+  .msg{font-family:var(--mono);font-size:11px;color:var(--tinta-2)}
+
+  footer{
+    margin-top:28px;padding-top:14px;border-top:1px solid var(--grilla);
+    font-size:11px;color:var(--tinta-2);line-height:1.6;
+  }
+  @media (prefers-reduced-motion:no-preference){
+    td:last-child{transition:color .15s ease}
+  }
+</style>
+</head>
+<body>
+<div class="hoja">
+
+  <header>
+    <h1>FP los que pueden pueden 2026</h1>
+    <p class="meta">Etapa 02 · Verificación de conexión</p>
+  </header>
+
+  <table>
+    <thead>
+      <tr><th></th><th>Componente</th><th>Estado</th></tr>
+    </thead>
+    <tbody id="filas">
+      <tr data-clave="servicio">
+        <td>1</td>
+        <td>Servicio en Render<span class="detalle" id="url-detalle">—</span></td>
+        <td>sin verificar</td>
+      </tr>
+      <tr data-clave="TELEGRAM_BOT_TOKEN">
+        <td>2</td><td>Token del bot</td><td>sin verificar</td>
+      </tr>
+      <tr data-clave="TELEGRAM_WEBHOOK_SECRET">
+        <td>3</td><td>Clave del webhook</td><td>sin verificar</td>
+      </tr>
+      <tr data-clave="GOOGLE_SERVICE_ACCOUNT_JSON">
+        <td>4</td><td>Credencial de Google</td><td>sin verificar</td>
+      </tr>
+      <tr data-clave="SHEET_ID">
+        <td>5</td><td>ID de la planilla</td><td>sin verificar</td>
+      </tr>
+      <tr data-clave="NOTION_TOKEN">
+        <td>6</td>
+        <td>Token de Notion<span class="detalle">Se carga en la Etapa 05</span></td>
+        <td>sin verificar</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="acciones">
+    <button id="btn">Verificar conexión</button>
+    <span class="msg" id="msg"></span>
+  </div>
+
+  <footer>
+    Página de verificación. Los tableros de MF, Y, MY y CHIARENA se construyen
+    en la Etapa 06.<br>
+    Si el servicio estuvo inactivo más de 15 minutos, la primera consulta puede
+    tardar hasta un minuto.
+  </footer>
+
+</div>
+
+<script>
+  // Pegá acá la URL de tu servicio en Render, sin barra al final.
+  const API_URL = "https://fp-losquepuedenpueden.onrender.com";
+
+  const btn = document.getElementById("btn");
+  const msg = document.getElementById("msg");
+  document.getElementById("url-detalle").textContent = API_URL;
+
+  function pintar(clave, texto, estado) {
+    const fila = document.querySelector('tr[data-clave="' + clave + '"]');
+    if (!fila) return;
+    fila.querySelector("td:last-child").textContent = texto;
+    if (estado) { fila.dataset.estado = estado; } else { delete fila.dataset.estado; }
+  }
+
+  function limpiar(texto) {
+    document.querySelectorAll("#filas tr").forEach(function (f) {
+      f.querySelector("td:last-child").textContent = texto;
+      delete f.dataset.estado;
+    });
+  }
+
+  async function verificar() {
+    btn.disabled = true;
+    msg.textContent = "consultando…";
+    limpiar("…");
+
+    try {
+      const r = await fetch(API_URL + "/health");
+      if (!r.ok) throw new Error("El servicio respondió " + r.status);
+      const data = await r.json();
+
+      const vivo = data.status === "ok";
+      pintar("servicio", vivo ? "responde" : "sin respuesta", vivo ? "ok" : "falta");
+
+      const creds = data.credenciales_presentes || {};
+      Object.keys(creds).forEach(function (clave) {
+        const cargada = creds[clave];
+        pintar(clave, cargada ? "cargada" : "falta", cargada ? "ok" : "falta");
+      });
+
+      msg.textContent = "verificado " + new Date().toLocaleTimeString("es-AR");
+
+    } catch (e) {
+      limpiar("sin dato");
+      pintar("servicio", "sin conexión", "falta");
+      msg.textContent = e.message.indexOf("Failed to fetch") !== -1
+        ? "El navegador bloqueó la consulta (CORS). Se habilita en la Etapa 05."
+        : e.message;
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  btn.addEventListener("click", verificar);
+</script>
+</body>
+</html>
